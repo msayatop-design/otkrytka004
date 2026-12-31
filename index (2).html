@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Жаңа жылыңмен, Асылзат!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Marck+Script&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red-bg: #5B1219;
+    --red-deep: #34070C;
+    --red-accent: #9E1F2A;
+    --paper: #FFF9F0;
+    --ink: #2A1618;
+    --gold: #D4AF37;
+    --gold-light: #F0D67D;
+    --pine: #193829;
+    --muted: #6C4D4F;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: radial-gradient(circle at top, #7E1923 0%, var(--red-bg) 45%, var(--red-deep) 100%);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ===== 1-КЕЗЕҢ: ҚАҒАЗ ҰШАҚ ЖИНАП АТУ ===== */
+  .intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at center, #7D1B24 0%, #4E0E14 60%, #2D060A 100%);
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+
+  .intro-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .origami-stage {
+    position: relative;
+    width: 240px;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .origami-paper {
+    position: relative;
+    width: 170px;
+    height: 120px;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .paper-sheet {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #FFFDF9 0%, #F3E7D3 100%);
+    border-radius: 6px;
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.38);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    transition: transform 0.55s ease, opacity 0.45s ease;
+  }
+
+  .paper-sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: rgba(158, 31, 42, 0.15);
+  }
+
+  .paper-plane-svg {
+    position: absolute;
+    width: 180px;
+    height: 120px;
+    opacity: 0;
+    transform: scale(0.7) rotate(-8deg);
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+    filter: drop-shadow(0 16px 26px rgba(0,0,0,0.45));
+  }
+
+  .stage-step-1 .paper-sheet {
+    transform: scale(0.92) perspective(450px) rotateX(28deg) rotateZ(-4deg);
+    border-radius: 6px 6px 40% 40%;
+  }
+
+  .stage-step-2 .paper-sheet {
+    opacity: 0;
+    transform: scale(0.4) rotate(25deg);
+  }
+  .stage-step-2 .paper-plane-svg {
+    opacity: 1;
+    transform: scale(1) rotate(-10deg);
+  }
+
+  .stage-step-3 .paper-plane-svg {
+    opacity: 0;
+    transform: translate(380px, -220px) scale(0.3) rotate(-22deg);
+    transition: transform 0.85s cubic-bezier(0.4, 0, 1, 1), opacity 0.8s ease;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .step-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(240, 214, 125, 0.28);
+    border: 1px solid rgba(240, 214, 125, 0.55);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .step-dots span.active {
+    background: var(--gold-light);
+    transform: scale(1.25);
+  }
+
+  /* ===== 2-КЕЗЕҢ: САМОЛЕТТІҢ ҰШЫП КЕЛІП ҚАҒАЗҒА АЙНАЛУЫ ===== */
+  .fly-in-plane {
+    position: fixed;
+    top: 42%;
+    left: -140px;
+    width: 110px;
+    height: 76px;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 14px 20px rgba(0,0,0,0.45));
+  }
+
+  .fly-in-plane.active {
+    animation: planeArrive 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes planeArrive {
+    0% {
+      opacity: 1;
+      transform: translate(0, 40px) rotate(-14deg) scale(0.75);
+    }
+    55% {
+      opacity: 1;
+      transform: translate(calc(50vw + 85px), -35px) rotate(6deg) scale(1.1);
+    }
+    85% {
+      opacity: 1;
+      transform: translate(calc(50vw + 85px), 0px) rotate(0deg) scale(1.25);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(50vw + 85px), 0px) rotate(0deg) scale(1.85);
+    }
+  }
+
+  /* ===== 3-КЕЗЕҢ: АШЫЛАТЫН ҚАҒАЗ (ОТКРЫТКА) ===== */
+  .page {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 14px 60px;
+    pointer-events: none;
+  }
+
+  .page.show {
+    pointer-events: auto;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.18), transparent 38%),
+      radial-gradient(circle at 88% 92%, rgba(158, 31, 42, 0.12), transparent 44%),
+      var(--paper);
+    border-radius: 20px;
+    padding: 50px 24px 44px;
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.45),
+      0 0 0 2px rgba(212, 175, 55, 0.58),
+      inset 0 0 0 8px rgba(255, 249, 240, 0.78),
+      inset 0 0 0 9.5px rgba(158, 31, 42, 0.25);
+    overflow: hidden;
+    transform-origin: center top;
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-75deg) scale(0.42);
+    transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+  }
+
+  .page.show .card {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0deg) scale(1);
+  }
+
+  .wreath-top {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 460px;
+    pointer-events: none;
+  }
+
+  .wreath-bottom {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%) scaleY(-1);
+    width: 100%;
+    max-width: 460px;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  /* Тақырып */
+  .hero {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 18px;
+  }
+
+  .year-tag {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.26em;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-family: 'Marck Script', cursive;
+    font-size: 42px;
+    line-height: 1.15;
+    color: var(--pine);
+    font-weight: 400;
+  }
+
+  .name-highlight {
+    color: var(--red-accent);
+  }
+
+  /* Бөлгіш */
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0;
+    color: var(--gold);
+  }
+  .divider span {
+    height: 1px;
+    flex: 1;
+    max-width: 90px;
+    background: linear-gradient(90deg, transparent, rgba(158,31,42,0.42), transparent);
+  }
+
+  /* Алматы -> Түркістан маршрут сызығы */
+  .flight-wrap {
+    position: relative;
+    margin: 6px auto 12px;
+    width: 100%;
+    height: 68px;
+  }
+
+  .flight-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .flight-path-bg {
+    fill: none;
+    stroke: rgba(158, 31, 42, 0.22);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 6;
+  }
+
+  .city-label {
+    font-family: 'Caveat', cursive;
+    font-size: 19px;
+    font-weight: 700;
+    fill: var(--red-bg);
+  }
+
+  /* Номинациялар */
+  .nom-section-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .nom-section-title {
+    font-family: 'Marck Script', cursive;
+    font-size: 30px;
+    color: var(--pine);
+  }
+
+  .nominations {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 8px 0 24px;
+  }
+
+  .nom-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 15px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(158, 31, 42, 0.24);
+    border-radius: 14px;
+  }
+
+  .nom-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,0.32), rgba(158,31,42,0.08));
+    border: 1px solid rgba(212, 175, 55, 0.6);
+  }
+
+  .nom-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+
+  .nom-title {
+    font-family: 'Marck Script', cursive;
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--red-bg);
+  }
+
+  .nom-desc {
+    margin-top: 4px;
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: var(--muted);
+  }
+
+  /* Тілек бөлімі (ұзынырақ) */
+  .wish {
+    text-align: center;
+    padding: 4px 6px 10px;
+  }
+
+  .wish-title {
+    font-family: 'Marck Script', cursive;
+    font-size: 28px;
+    color: var(--pine);
+    margin-bottom: 12px;
+  }
+
+  .wish p {
+    font-family: 'Caveat', cursive;
+    font-size: 25px;
+    line-height: 1.4;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .sign {
+    margin-top: 18px;
+    font-family: 'Marck Script', cursive;
+    font-size: 30px;
+    color: var(--red-accent);
+  }
+</style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 1-КЕЗЕҢ: САМОЛЕТ ЖИНАП АТУ (СӨЗСІЗ) -->
+  <div class="intro-screen" id="intro">
+    <div class="origami-stage" id="stage" aria-label="Қағаз ұшақ жинау">
+      <div class="origami-paper">
+        <div class="paper-sheet"></div>
+        <svg class="paper-plane-svg" viewBox="0 0 180 120" fill="none">
+          <path d="M12 62 L168 20 L66 102 L58 68 Z" fill="#FFF9F0" stroke="#9E1F2A" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M58 68 L168 20 L92 84 Z" fill="#EFE0C6" stroke="#D4AF37" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M58 68 L66 102 L82 82 Z" fill="#DEC8A2" stroke="#9E1F2A" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="step-dots" id="dots">
+      <span class="active"></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+  <!-- 2-КЕЗЕҢ: ҰШЫП КЕЛІП ҚАҒАЗҒА АЙНАЛАТЫН САМОЛЕТ -->
+  <svg class="fly-in-plane" id="fly-in-plane" viewBox="0 0 180 120" fill="none">
+    <path d="M12 62 L168 20 L66 102 L58 68 Z" fill="#FFF9F0" stroke="#9E1F2A" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M58 68 L168 20 L92 84 Z" fill="#EFE0C6" stroke="#D4AF37" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M58 68 L66 102 L82 82 Z" fill="#DEC8A2" stroke="#9E1F2A" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- 3-КЕЗЕҢ: АШЫЛАТЫН ҚАҒАЗ (ОТКРЫТКА) -->
+  <main class="page" id="main-page">
+    <article class="card">
+      <svg class="wreath-top" viewBox="0 0 460 66" fill="none">
+        <path d="M0 10 C115 48, 345 48, 460 10" stroke="#193829" stroke-width="9" stroke-linecap="round"/>
+        <path d="M0 10 C115 48, 345 48, 460 10" stroke="#285841" stroke-width="4" stroke-dasharray="14 8" stroke-linecap="round"/>
+        <circle cx="56" cy="24" r="6" fill="#9E1F2A"/>
+        <circle cx="126" cy="36" r="5" fill="#D4AF37"/>
+        <circle cx="230" cy="41" r="8" fill="#9E1F2A"/>
+        <circle cx="230" cy="41" r="3.5" fill="#F0D67D"/>
+        <circle cx="334" cy="36" r="5" fill="#D4AF37"/>
+        <circle cx="404" cy="24" r="6" fill="#9E1F2A"/>
+        <path d="M230 35 C215 20, 205 37, 230 41 C255 37, 245 20, 230 35 Z" fill="#C41E3A"/>
+      </svg>
+
+      <header class="hero">
+        <div class="year-tag">2027</div>
+        <h1>Жаңа жылыңмен,<br><span class="name-highlight">Асылзат</span></h1>
+      </header>
+
+      <div class="flight-wrap">
+        <svg class="flight-svg" viewBox="0 0 340 68">
+          <path class="flight-path-bg" d="M 26 44 Q 170 4 314 44"/>
+          <circle cx="26" cy="44" r="4" fill="#193829"/>
+          <circle cx="314" cy="44" r="4" fill="#9E1F2A"/>
+          <text x="6" y="64" class="city-label">Алматы</text>
+          <text x="266" y="64" class="city-label">Түркістан</text>
+        </svg>
+      </div>
+
+      <div class="divider">
+        <span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+        </svg>
+        <span></span>
+      </div>
+
+      <!-- Номинациялар -->
+      <section class="nominations">
+        <div class="nom-section-header">
+          <div class="nom-section-title">Жыл номинациялары</div>
+        </div>
+
+        <div class="nom-item">
+          <div class="nom-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#193829" stroke-width="1.6" stroke-linecap="round">
+              <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+              <circle cx="12" cy="12" r="3" fill="#FFF9F0" stroke="#D4AF37"/>
+            </svg>
+          </div>
+          <div>
+            <div class="nom-badge">Номинация №1</div>
+            <div class="nom-title">Бас қаңғыбас</div>
+          </div>
+        </div>
+
+        <div class="nom-item">
+          <div class="nom-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l2.6 5.4L20.5 9l-4.2 4.1 1 5.9L12 16.2 6.7 19l1-5.9L3.5 9l5.9-.6L12 3z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="nom-badge">Номинация №2</div>
+            <div class="nom-title">Сервис ханшайымы</div>
+          </div>
+        </div>
+
+        <div class="nom-item">
+          <div class="nom-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9E1F2A" stroke-width="1.6">
+              <path d="M12 3c2.5 3 2.5 6 0 9-2.5-3-2.5-6 0-9zM12 21c2.5-3 2.5-6 0-9-2.5 3-2.5 6 0 9zM3 12c3-2.5 6-2.5 9 0-3 2.5-6 2.5-9 0zM21 12c-3-2.5-6-2.5-9 0 3 2.5 6 2.5 9 0z"/>
+              <circle cx="12" cy="12" r="2.2" fill="#D4AF37" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <div class="nom-badge">Номинация №3</div>
+            <div class="nom-title">Ең сұлу</div>
+            <div class="nom-desc">Бұл сөзсіз түсінікті</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider">
+        <span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+        </svg>
+        <span></span>
+      </div>
+
+      <!-- Ұзынырақ тілек -->
+      <section class="wish">
+        <div class="wish-title">Жаңа жылдық тілек</div>
+        <p>Тағы бір жылды артқа тастап, аман-есен 2027-ге де жеттік. Осы жаңа жылда жүйкең жұқармасын, қалтаңда ақшаң көп болсын, ал жұмысыңда қатты шаршамай, тек рахатқа толы күндер көп болсын.</p>
+        <p>Көңіліңді ештеңе түсірмесін, жаныңда әрдайым сені бағалайтын, күлдіретін жақсы адамдар жүрсін. Қанша қыдырып, шаршасаң да, өзіңе демалыс тауып, армандарыңа қарай сенімді қадам баса бер.</p>
+        <p>Ең бастысы — осы қалпыңнан тайма. Денсаулығың мықты, жолың ашық, көңіл күйің әрқашан тамаша болсын!</p>
+        <div class="sign">2027-де де жарқырап жүр, Сылзатка &lt;3</div>
+      </section>
+
+      <svg class="wreath-bottom" viewBox="0 0 460 50" fill="none">
+        <path d="M0 10 C115 42, 345 42, 460 10" stroke="#193829" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="95" cy="28" r="4.5" fill="#9E1F2A"/>
+        <circle cx="230" cy="34" r="5" fill="#D4AF37"/>
+        <circle cx="365" cy="28" r="4.5" fill="#9E1F2A"/>
+      </svg>
+    </article>
+  </main>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const intro = document.getElementById('intro');
+    const flyInPlane = document.getElementById('fly-in-plane');
+    const mainPage = document.getElementById('main-page');
+    const dots = document.querySelectorAll('#dots span');
+    let step = 0;
+
+    stage.addEventListener('click', () => {
+      step++;
+      if (step === 1) {
+        stage.classList.add('stage-step-1');
+        dots[1].classList.add('active');
+      } else if (step === 2) {
+        stage.classList.remove('stage-step-1');
+        stage.classList.add('stage-step-2');
+        dots[2].classList.add('active');
+      } else if (step === 3) {
+        stage.classList.add('stage-step-3');
+        setTimeout(() => {
+          intro.classList.add('hidden');
+          flyInPlane.classList.add('active');
+        }, 550);
+        setTimeout(() => {
+          mainPage.classList.add('show');
+        }, 1450);
+      }
+    });
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, flakes = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const count = Math.min(56, Math.floor(w / 9));
+    for (let i = 0; i < count; i++) {
+      flakes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.7 + 1,
+        speed: Math.random() * 0.75 + 0.35,
+        drift: Math.random() * 0.5 - 0.25,
+        opacity: Math.random() * 0.6 + 0.3
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+        ctx.fill();
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(f.y * 0.015) * 0.25;
+        if (f.y > h + 5) {
+          f.y = -5;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 5) f.x = -5;
+        if (f.x < -5) f.x = w + 5;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
